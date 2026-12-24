@@ -14,6 +14,7 @@
   let activeAddStreamerListId = null;
   let activeRenameListId = null;
   let pendingDeleteListId = null;
+  let draggedListId = null;
   let gqlInterval = null;
   let resizeObserver = null;
   let lastGqlFetch = 0;
@@ -62,6 +63,7 @@
     edit: "M14.7 3.3a1.5 1.5 0 0 1 2.1 2.1l-9.2 9.2-3.1.9.9-3.1 9.3-9.1z",
     trash: "M6 7h8l-.7 9.1a1 1 0 0 1-1 .9H7.7a1 1 0 0 1-1-.9L6 7zm2-3h4l1 1h3v1.5H4V5h3l1-1z",
     close: "M6.3 5.3L10 9l3.7-3.7 1 1L11 10l3.7 3.7-1 1L10 11l-3.7 3.7-1-1L9 10 5.3 6.3l1-1z",
+    grip: "M7 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM7 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM7 13a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z",
     userPlus: "M8 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm0 1.5c-3 0-5.5 1.7-5.5 3.8V16h11v-.7c0-2.1-2.5-3.8-5.5-3.8zM16 7h-1.5v2H12.5v1.5h2v2H16v-2h2V9h-2V7z"
   };
 
@@ -533,10 +535,14 @@
       "div",
       {
         className: "tl-list-header",
-        title: `${list.name} (${liveCount} live / ${list.streamers.length} total)`,
+        draggable: "true",
+        title: `${list.name} (${liveCount} live / ${list.streamers.length} total) — drag to reorder`,
         onClick: () => Storage.toggleListCollapsed(list.id)
       },
       [
+        el("span", { className: "tl-drag-handle", title: "Drag to reorder" }, [
+          svgIcon(ICONS.grip, 12)
+        ]),
         el("span", { className: "tl-list-color-dot", style: { backgroundColor: list.color } }),
         el("span", { className: "tl-list-chevron" }, [
           svgIcon(list.collapsed ? ICONS.chevronRight : ICONS.chevronDown, 14)
@@ -608,7 +614,51 @@
       }
     }
 
-    return el("div", { className: "tl-list-group", "data-list-id": list.id }, children);
+    const groupEl = el("div", { className: "tl-list-group", "data-list-id": list.id }, children);
+
+    listHeader.addEventListener("dragstart", (e) => {
+      draggedListId = list.id;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", list.id);
+      groupEl.classList.add("tl-list-group--dragging");
+    });
+
+    listHeader.addEventListener("dragend", () => {
+      draggedListId = null;
+      document
+        .querySelectorAll(".tl-list-group--dragging, .tl-drop-before, .tl-drop-after")
+        .forEach((n) => n.classList.remove("tl-list-group--dragging", "tl-drop-before", "tl-drop-after"));
+    });
+
+    groupEl.addEventListener("dragover", (e) => {
+      if (!draggedListId || draggedListId === list.id) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      const rect = groupEl.getBoundingClientRect();
+      const insertAfter = e.clientY >= rect.top + rect.height / 2;
+      groupEl.classList.toggle("tl-drop-before", !insertAfter);
+      groupEl.classList.toggle("tl-drop-after", insertAfter);
+    });
+
+    groupEl.addEventListener("dragleave", (e) => {
+      if (!groupEl.contains(e.relatedTarget)) {
+        groupEl.classList.remove("tl-drop-before", "tl-drop-after");
+      }
+    });
+
+    groupEl.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      const sourceId = draggedListId || e.dataTransfer.getData("text/plain");
+      const rect = groupEl.getBoundingClientRect();
+      const insertAfter = e.clientY >= rect.top + rect.height / 2;
+      groupEl.classList.remove("tl-drop-before", "tl-drop-after");
+      if (sourceId && sourceId !== list.id) {
+        await Storage.reorderLists(sourceId, list.id, insertAfter);
+      }
+      draggedListId = null;
+    });
+
+    return groupEl;
   }
 
   function render() {
@@ -721,8 +771,8 @@
       render();
       return;
     }
-    // Don't interrupt the user while typing in an inline sidebar form
-    if (isCreateFormOpen || activeAddStreamerListId || activeRenameListId || pendingDeleteListId) {
+    // Don't interrupt the user while typing in an inline sidebar form or dragging a list
+    if (draggedListId || isCreateFormOpen || activeAddStreamerListId || activeRenameListId || pendingDeleteListId) {
       return;
     }
     const { changed } = mergeScrapedStatuses();

@@ -184,6 +184,23 @@
     return true;
   }
 
+  async function reorderLists(draggedId, targetId, insertAfter = false) {
+    if (!draggedId || !targetId || draggedId === targetId) return false;
+    const state = await getState();
+    const fromIdx = state.lists.findIndex((l) => l.id === draggedId);
+    if (fromIdx === -1) return false;
+    const [moved] = state.lists.splice(fromIdx, 1);
+    let toIdx = state.lists.findIndex((l) => l.id === targetId);
+    if (toIdx === -1) {
+      state.lists.splice(fromIdx, 0, moved);
+      return false;
+    }
+    if (insertAfter) toIdx += 1;
+    state.lists.splice(toIdx, 0, moved);
+    await saveState(state);
+    return true;
+  }
+
   async function toggleListCollapsed(listId) {
     const state = await getState();
     const target = state.lists.find((l) => l.id === listId);
@@ -321,6 +338,7 @@
     setListColor,
     deleteList,
     moveList,
+    reorderLists,
     toggleListCollapsed,
     addStreamer,
     removeStreamer,

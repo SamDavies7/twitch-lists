@@ -128,6 +128,19 @@
         assert(D.formatViewers(950) === "950", "format 950");
       });
 
+      await test("reorderLists moves list before or after target", async () => {
+        await S.saveState({ version: 1, lists: [], settings: {} });
+        const a = await S.createList("Alpha", "#9147ff");
+        const b = await S.createList("Beta", "#00c7ac");
+        const c = await S.createList("Gamma", "#eb0400");
+        await S.reorderLists(c.id, a.id, false);
+        let ids = (await S.getState()).lists.map((l) => l.id);
+        assert(ids.join(",") === [c.id, a.id, b.id].join(","), "c before a");
+        await S.reorderLists(c.id, b.id, true);
+        ids = (await S.getState()).lists.map((l) => l.id);
+        assert(ids.join(",") === [a.id, b.id, c.id].join(","), "c after b");
+      });
+
       const passed = results.filter((r) => r.ok).length;
       const summary = document.getElementById("summary");
       summary.innerHTML = `<strong class="${passed === results.length ? "pass" : "fail"}">${passed}/${results.length} tests passed</strong>`;

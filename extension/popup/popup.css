@@ -203,6 +203,7 @@ h2 {
 }
 
 .list-card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -210,6 +211,45 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.list-card--dragging {
+  opacity: 0.45;
+}
+
+.list-card--drop-before::before,
+.list-card--drop-after::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 9000px;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(145, 71, 255, 0.8);
+  pointer-events: none;
+}
+
+.list-card--drop-before::before {
+  top: -5px;
+}
+
+.list-card--drop-after::after {
+  bottom: -5px;
+}
+
+.drag-grip {
+  color: var(--text-muted);
+  cursor: grab;
+  font-size: 12px;
+  letter-spacing: -1px;
+  user-select: none;
+  opacity: 0.65;
+}
+
+.drag-grip:hover {
+  opacity: 1;
+  color: var(--text);
 }
 
 .list-card-top {

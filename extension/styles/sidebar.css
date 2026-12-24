@@ -210,8 +210,53 @@
 }
 
 .tl-list-group {
+  position: relative;
   display: flex;
   flex-direction: column;
+}
+
+.tl-list-group--dragging {
+  opacity: 0.45;
+}
+
+.tl-drop-before::before,
+.tl-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  border-radius: 9000px;
+  background: #9147ff;
+  box-shadow: 0 0 6px rgba(145, 71, 255, 0.8);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tl-drop-before::before {
+  top: -1px;
+}
+
+.tl-drop-after::after {
+  bottom: -1px;
+}
+
+.tl-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-alt-2, #adadb8);
+  opacity: 0.35;
+  cursor: grab;
+  flex-shrink: 0;
+  transition: opacity 0.12s ease;
+}
+
+.tl-list-header:hover .tl-drag-handle {
+  opacity: 0.9;
+}
+
+.tl-drag-handle:active {
+  cursor: grabbing;
 }
 
 .tl-list-header {
@@ -491,6 +536,7 @@
 .tl-sidebar--collapsed .tl-settings-panel,
 .tl-sidebar--collapsed .tl-empty-state,
 .tl-sidebar--collapsed .tl-empty-list,
+.tl-sidebar--collapsed .tl-drag-handle,
 .tl-sidebar--collapsed .tl-list-chevron,
 .tl-sidebar--collapsed .tl-list-name,
 .tl-sidebar--collapsed .tl-list-badge,

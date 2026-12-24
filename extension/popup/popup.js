@@ -3,6 +3,7 @@
 
   let selectedColor = Storage.PRESET_COLORS[0];
   let currentState = null;
+  let draggedListId = null;
 
   const createForm = document.getElementById("create-list-form");
   const newListNameInput = document.getElementById("new-list-name");
@@ -57,10 +58,61 @@
     state.lists.forEach((list, idx) => {
       const card = document.createElement("div");
       card.className = "list-card";
+      card.draggable = true;
+      card.dataset.listId = list.id;
+
+      card.addEventListener("dragstart", (e) => {
+        draggedListId = list.id;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", list.id);
+        card.classList.add("list-card--dragging");
+      });
+
+      card.addEventListener("dragend", () => {
+        draggedListId = null;
+        listsContainer
+          .querySelectorAll(".list-card--dragging, .list-card--drop-before, .list-card--drop-after")
+          .forEach((n) =>
+            n.classList.remove("list-card--dragging", "list-card--drop-before", "list-card--drop-after")
+          );
+      });
+
+      card.addEventListener("dragover", (e) => {
+        if (!draggedListId || draggedListId === list.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        const rect = card.getBoundingClientRect();
+        const insertAfter = e.clientY >= rect.top + rect.height / 2;
+        card.classList.toggle("list-card--drop-before", !insertAfter);
+        card.classList.toggle("list-card--drop-after", insertAfter);
+      });
+
+      card.addEventListener("dragleave", (e) => {
+        if (!card.contains(e.relatedTarget)) {
+          card.classList.remove("list-card--drop-before", "list-card--drop-after");
+        }
+      });
+
+      card.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        const sourceId = draggedListId || e.dataTransfer.getData("text/plain");
+        const rect = card.getBoundingClientRect();
+        const insertAfter = e.clientY >= rect.top + rect.height / 2;
+        card.classList.remove("list-card--drop-before", "list-card--drop-after");
+        if (sourceId && sourceId !== list.id) {
+          await Storage.reorderLists(sourceId, list.id, insertAfter);
+        }
+        draggedListId = null;
+      });
 
       // Header row
       const top = document.createElement("div");
       top.className = "list-card-top";
+
+      const grip = document.createElement("span");
+      grip.className = "drag-grip";
+      grip.textContent = "⋮⋮";
+      grip.title = "Drag to reorder";
 
       const dot = document.createElement("span");
       dot.className = "color-dot";
@@ -116,7 +168,7 @@
       });
       ctrls.appendChild(delBtn);
 
-      top.append(dot, title, ctrls);
+      top.append(grip, dot, title, ctrls);
       card.appendChild(top);
 
       // Streamer chips
