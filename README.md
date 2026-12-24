@@ -2,6 +2,8 @@
 
 A lightweight, zero-dependency Firefox extension (Manifest V3) that lets you organize Twitch streamers into custom lists directly **above the Followed Channels section** in Twitch's left sidebar.
 
+**Project Page:** https://samdavies7.github.io/twitch-lists/
+
 ## Features
 
 - **Custom Streamer Lists Above Followed Channels**: Create color-coded, collapsible groups right at the top of Twitch's left sidebar (works in both expanded and collapsed sidebar modes).
