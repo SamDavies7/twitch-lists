@@ -10,6 +10,7 @@
   let isDropdownOpen = false;
   let isNewListFormOpen = false;
   let selectedNewColor = Storage.PRESET_COLORS[0];
+  let lastRenderedSignature = "";
 
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -75,17 +76,17 @@
       left = window.innerWidth - popWidth - 12;
     }
 
+    const actualHeight = popover.getBoundingClientRect().height || 260;
     let top = rect.bottom + 6;
-    const estimatedHeight = Math.min(340, popover.offsetHeight || 280);
-    if (top + estimatedHeight > window.innerHeight - 12 && rect.top > estimatedHeight) {
-      top = Math.max(12, rect.top - estimatedHeight - 6);
+    if (top + actualHeight > window.innerHeight - 12 && rect.top > actualHeight + 12) {
+      top = Math.max(12, rect.top - actualHeight - 6);
     }
 
     popover.style.left = `${Math.round(left)}px`;
     popover.style.top = `${Math.round(top)}px`;
   }
 
-  function renderPopover(button) {
+  function renderPopover(button, animate = false) {
     const existing = document.getElementById(POPOVER_ID);
     if (existing) existing.remove();
     if (!isDropdownOpen || !currentState || !currentChannel) return;
@@ -224,7 +225,7 @@
       "div",
       {
         id: POPOVER_ID,
-        className: "tl-channel-popover",
+        className: `tl-channel-popover${animate ? " tl-channel-popover--animate" : ""}`,
         role: "dialog",
         "aria-label": `Add ${channel.displayName} to lists`
       },
@@ -241,7 +242,7 @@
     positionPopover(button, popover);
   }
 
-  function renderButton() {
+  function renderButton(force = false) {
     if (!currentState) return;
     const channel = DOM.getCurrentChannelInfo();
     currentChannel = channel;
@@ -249,6 +250,7 @@
     const existingWrap = document.getElementById(WRAPPER_ID);
 
     if (!channel) {
+      lastRenderedSignature = "";
       if (existingWrap) existingWrap.remove();
       closeDropdown();
       return;
@@ -259,6 +261,18 @@
 
     const memberLists = Storage.getListsForStreamer(currentState, channel.login);
     const count = memberLists.length;
+    const signature = `${channel.login}|${count}|${memberLists.map((l) => l.id).join(",")}`;
+
+    if (
+      !force &&
+      existingWrap &&
+      existingWrap.parentElement === actionBar.container &&
+      signature === lastRenderedSignature
+    ) {
+      return;
+    }
+
+    lastRenderedSignature = signature;
 
     let wrap = existingWrap;
     if (!wrap) {
@@ -288,7 +302,7 @@
           button.classList.toggle("tl-channel-btn--open", isDropdownOpen);
           button.setAttribute("aria-expanded", String(isDropdownOpen));
           if (isDropdownOpen) {
-            renderPopover(button);
+            renderPopover(button, true);
           } else {
             closeDropdown();
           }
@@ -304,12 +318,14 @@
     wrap.appendChild(button);
 
     if (isDropdownOpen) {
-      renderPopover(button);
+      renderPopover(button, false);
     }
   }
 
   function handleDocumentClick(e) {
     if (!isDropdownOpen) return;
+    // Ignore clicks whose target was detached by an internal popover re-render
+    if (!document.contains(e.target)) return;
     const popover = document.getElementById(POPOVER_ID);
     const wrap = document.getElementById(WRAPPER_ID);
     if (popover?.contains(e.target) || wrap?.contains(e.target)) return;
@@ -324,11 +340,11 @@
 
   async function init() {
     currentState = await Storage.getState();
-    renderButton();
+    renderButton(true);
 
     Storage.subscribe((nextState) => {
       currentState = nextState;
-      renderButton();
+      renderButton(true);
     });
 
     document.addEventListener("click", handleDocumentClick);
@@ -340,8 +356,10 @@
     const nextChannel = DOM.getCurrentChannelInfo();
     if (nextChannel?.login !== currentChannel?.login) {
       closeDropdown();
+      renderButton(true);
+      return;
     }
-    renderButton();
+    renderButton(false);
   }
 
   globalThis.TwitchListsChannelButton = {

@@ -81,6 +81,9 @@
   font-family: var(--font-base, "Roobert", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   font-size: 13px;
   overflow: hidden;
+}
+
+.tl-channel-popover--animate {
   animation: tl-dropdown-in 0.1s ease-out;
 }
 

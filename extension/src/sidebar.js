@@ -721,6 +721,10 @@
       render();
       return;
     }
+    // Don't interrupt the user while typing in an inline sidebar form
+    if (isCreateFormOpen || activeAddStreamerListId || activeRenameListId || pendingDeleteListId) {
+      return;
+    }
     const { changed } = mergeScrapedStatuses();
     DOM.applyDuplicateHiding(
       Storage.getAllListedLogins(currentState),

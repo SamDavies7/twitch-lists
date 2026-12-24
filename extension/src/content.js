@@ -25,7 +25,30 @@
     await Sidebar.init();
     await ChannelButton.init();
 
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((mutations) => {
+      const isOnlyOurOwnDom = mutations.every((m) => {
+        const target = m.target instanceof Element ? m.target : m.target?.parentElement;
+        return Boolean(
+          target?.closest("#tl-sidebar-root, #tl-channel-btn-wrap, #tl-channel-popover") ||
+            (m.addedNodes.length > 0 &&
+              [...m.addedNodes].every(
+                (n) =>
+                  n instanceof Element &&
+                  (n.id === "tl-channel-popover" ||
+                    n.id === "tl-sidebar-root" ||
+                    n.id === "tl-channel-btn-wrap")
+              )) ||
+            (m.removedNodes.length > 0 &&
+              [...m.removedNodes].every(
+                (n) =>
+                  n instanceof Element &&
+                  (n.id === "tl-channel-popover" ||
+                    n.id === "tl-sidebar-root" ||
+                    n.id === "tl-channel-btn-wrap")
+              ))
+        );
+      });
+      if (isOnlyOurOwnDom) return;
       checkUrlChange();
       scheduleUpdate();
     });
