@@ -1,3 +1,4 @@
+/* Matches Twitch's native Follow/Subscribe pill buttons & design tokens */
 .tl-channel-btn-wrap {
   display: inline-flex;
   align-items: center;
@@ -8,120 +9,245 @@
 .tl-channel-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   height: 30px;
-  padding: 0 11px;
-  border-radius: 4px;
-  border: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.16));
-  background: var(--color-background-button-secondary-default, rgba(83, 83, 95, 0.38));
-  color: var(--color-text-button-secondary, #efeff1);
-  font-family: var(--font-base, Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  padding: 0 12px;
+  border-radius: 9000px;
+  border: none;
+  background: var(--color-background-button-primary-default, #9147ff);
+  color: var(--color-text-button-primary, #ffffff);
+  font-family: var(--font-base, "Roobert", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  user-select: none;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .tl-channel-btn:hover {
-  background: var(--color-background-button-secondary-hover, rgba(83, 83, 95, 0.55));
+  background: var(--color-background-button-primary-hover, #772ce8);
 }
 
-.tl-channel-btn--active {
-  background: rgba(145, 71, 255, 0.22);
-  border-color: #9147ff;
-  color: #d4b8ff;
+.tl-channel-btn:active {
+  background: var(--color-background-button-primary-active, #5c16c5);
 }
 
-.tl-channel-btn--active:hover {
-  background: rgba(145, 71, 255, 0.34);
+.tl-channel-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-background-base, #0e0e10), 0 0 0 4px #a970ff;
 }
 
-/* Floating Popover */
+/* When streamer is already in 1+ lists: matches Twitch's secondary pill button with subtle purple indicator */
+.tl-channel-btn--in-list {
+  background: var(--color-background-button-secondary-default, rgba(83, 83, 95, 0.38));
+  color: var(--color-text-button-secondary, #efeff1);
+}
+
+.tl-channel-btn--in-list:hover {
+  background: var(--color-background-button-secondary-hover, rgba(83, 83, 95, 0.48));
+}
+
+.tl-channel-btn--in-list .tl-channel-btn-icon {
+  color: #bf94ff;
+}
+
+.tl-channel-btn-icon,
+.tl-channel-btn-caret {
+  flex-shrink: 0;
+}
+
+.tl-channel-btn-caret {
+  margin-left: 1px;
+  transition: transform 0.15s ease;
+}
+
+.tl-channel-btn--open .tl-channel-btn-caret {
+  transform: rotate(180deg);
+}
+
+/* Select-style Dropdown Menu in Twitch UI philosophy */
 .tl-channel-popover {
   position: fixed;
   z-index: 999999;
-  width: 260px;
-  border-radius: 8px;
+  min-width: 240px;
+  border-radius: 6px;
   background: var(--color-background-base, #18181b);
   color: var(--color-text-base, #efeff1);
   border: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.14));
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-  font-family: var(--font-base, Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  box-shadow: var(--shadow-elevation-2, 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 2px rgba(0, 0, 0, 0.3));
+  font-family: var(--font-base, "Roobert", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   font-size: 13px;
   overflow: hidden;
+  animation: tl-dropdown-in 0.1s ease-out;
 }
 
-.tl-popover-header {
-  padding: 10px 12px;
+@keyframes tl-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tl-select-header {
+  padding: 9px 12px;
   border-bottom: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.1));
+  background: var(--color-background-alt, #1f1f23);
 }
 
-.tl-popover-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-base, #efeff1);
+.tl-select-header-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-alt-2, #adadb8);
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.tl-popover-lists {
-  max-height: 210px;
+/* Scrollable vertical select list with thin rounded scrollbar */
+.tl-select-options {
+  max-height: 228px;
   overflow-y: auto;
-  padding: 6px 0;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(173, 173, 184, 0.45) transparent;
 }
 
-.tl-popover-empty {
-  padding: 10px 12px;
-  font-size: 12px;
+.tl-select-options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tl-select-options::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tl-select-options::-webkit-scrollbar-thumb {
+  background: rgba(173, 173, 184, 0.45);
+  border-radius: 999px;
+}
+
+.tl-select-empty {
+  padding: 14px 12px;
+  font-size: 13px;
   color: var(--color-text-alt-2, #adadb8);
   text-align: center;
 }
 
-.tl-popover-list-row {
+.tl-select-option {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-base, #efeff1);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
   cursor: pointer;
   transition: background-color 0.1s ease;
 }
 
-.tl-popover-list-row:hover {
-  background: var(--color-background-interactable-hover, rgba(255, 255, 255, 0.08));
+.tl-select-option:hover {
+  background: var(--color-background-interactable-hover, rgba(255, 255, 255, 0.1));
 }
 
-.tl-popover-list-row--active {
-  background: rgba(145, 71, 255, 0.12);
+.tl-select-option--selected {
+  background: rgba(145, 71, 255, 0.14);
+  font-weight: 600;
 }
 
-.tl-popover-list-name {
+.tl-select-option--selected:hover {
+  background: rgba(145, 71, 255, 0.22);
+}
+
+.tl-select-color-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tl-select-option-label {
   flex: 1;
   min-width: 0;
-  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.tl-popover-list-count {
-  font-size: 11px;
-  color: var(--color-text-alt-2, #adadb8);
+.tl-select-option-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.tl-popover-create {
-  padding: 10px 12px;
+.tl-select-option-count {
+  font-size: 12px;
+  color: var(--color-text-alt-2, #adadb8);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-select-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid var(--color-border-input, rgba(255, 255, 255, 0.28));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.tl-select-check--on {
+  background: #9147ff;
+  border-color: #9147ff;
+}
+
+/* Footer: "+ Create new list" */
+.tl-select-footer {
+  padding: 4px;
   border-top: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.1));
-  background: var(--color-background-alt-2, rgba(255, 255, 255, 0.03));
+}
+
+.tl-select-new-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-link, #bf94ff);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.tl-select-new-trigger:hover {
+  background: var(--color-background-interactable-hover, rgba(255, 255, 255, 0.1));
+}
+
+.tl-select-create-form {
+  padding: 10px;
+  border-top: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.1));
+  background: var(--color-background-alt, #1f1f23);
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.tl-popover-create-row {
-  display: flex;
-  gap: 6px;
 }

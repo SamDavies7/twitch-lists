@@ -1,7 +1,8 @@
+/* Twitch-native sidebar styling using Twitch's Roobert/Inter typography & CSS tokens */
 .tl-sidebar-root {
-  padding: 6px 0 4px 0;
+  padding: 4px 0 2px 0;
   color: var(--color-text-base, #efeff1);
-  font-family: var(--font-base, Inter, Roobert, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  font-family: var(--font-base, "Roobert", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   font-size: 13px;
   user-select: none;
 }
@@ -10,14 +11,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 10px 6px 10px;
+  padding: 6px 10px 6px 10px;
 }
 
 .tl-section-title {
   margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-family: var(--font-display, "Roobert", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--color-text-base, #efeff1);
   white-space: nowrap;
@@ -36,11 +38,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 9000px;
   background: transparent;
   color: var(--color-text-alt-2, #adadb8);
   cursor: pointer;
@@ -48,7 +50,7 @@
 }
 
 .tl-icon-btn:hover {
-  background: var(--color-background-interactable-hover, rgba(255, 255, 255, 0.12));
+  background: var(--color-background-interactable-hover, rgba(255, 255, 255, 0.13));
   color: var(--color-text-base, #efeff1);
 }
 
@@ -58,54 +60,58 @@
 }
 
 .tl-icon-btn--danger:hover {
-  background: rgba(235, 4, 0, 0.2);
+  background: rgba(235, 4, 0, 0.22);
   color: #ff6b6b;
 }
 
 /* Inline forms */
 .tl-inline-form {
   margin: 4px 10px 8px 10px;
-  padding: 8px;
+  padding: 10px;
   border-radius: 6px;
-  background: var(--color-background-alt-2, rgba(255, 255, 255, 0.06));
+  background: var(--color-background-base, #18181b);
   border: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.12));
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .tl-inline-form--compact {
   margin: 2px 10px 6px 10px;
-  padding: 6px 8px;
+  padding: 8px;
 }
 
 .tl-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 5px 8px;
+  height: 30px;
+  padding: 0 10px;
   border-radius: 4px;
-  border: 1px solid var(--color-border-input, rgba(255, 255, 255, 0.2));
+  border: 1px solid var(--color-border-input, rgba(255, 255, 255, 0.22));
   background: var(--color-background-input, rgba(0, 0, 0, 0.35));
   color: var(--color-text-input, #efeff1);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: 13px;
   outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .tl-input:focus {
-  border-color: #9147ff;
-  box-shadow: 0 0 0 1px #9147ff;
+  border-color: #a970ff;
+  box-shadow: inset 0 0 0 1px #a970ff;
+  background: var(--color-background-input-focus, #0e0e10);
 }
 
 .tl-color-swatches {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .tl-swatch {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
   border: 2px solid transparent;
   padding: 0;
@@ -119,7 +125,7 @@
 
 .tl-swatch--active {
   border-color: #ffffff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
 }
 
 .tl-inline-form-actions {
@@ -127,32 +133,38 @@
   gap: 6px;
 }
 
+/* Twitch-style pill buttons */
 .tl-btn {
-  padding: 4px 10px;
-  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9000px;
   border: none;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.12s ease;
 }
 
 .tl-btn--primary {
-  background: #9147ff;
-  color: #ffffff;
+  background: var(--color-background-button-primary-default, #9147ff);
+  color: var(--color-text-button-primary, #ffffff);
 }
 
 .tl-btn--primary:hover {
-  background: #772ce8;
+  background: var(--color-background-button-primary-hover, #772ce8);
 }
 
 .tl-btn--ghost {
-  background: transparent;
-  color: var(--color-text-alt-2, #adadb8);
+  background: var(--color-background-button-secondary-default, rgba(83, 83, 95, 0.38));
+  color: var(--color-text-button-secondary, #efeff1);
 }
 
 .tl-btn--ghost:hover {
-  background: var(--color-background-interactable-hover, rgba(255, 255, 255, 0.1));
-  color: var(--color-text-base, #efeff1);
+  background: var(--color-background-button-secondary-hover, rgba(83, 83, 95, 0.48));
 }
 
 .tl-btn--danger {
@@ -167,19 +179,19 @@
 /* Settings panel in sidebar */
 .tl-settings-panel {
   margin: 2px 10px 8px 10px;
-  padding: 6px 8px;
+  padding: 8px 10px;
   border-radius: 6px;
-  background: var(--color-background-alt-2, rgba(255, 255, 255, 0.05));
+  background: var(--color-background-base, #18181b);
   border: 1px solid var(--color-border-base, rgba(255, 255, 255, 0.1));
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .tl-setting-row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 12px;
   color: var(--color-text-alt, #dedee3);
   cursor: pointer;
@@ -208,7 +220,6 @@
   gap: 6px;
   padding: 5px 8px 5px 10px;
   cursor: pointer;
-  border-radius: 4px;
   transition: background-color 0.12s ease;
 }
 
@@ -235,6 +246,7 @@
   min-width: 0;
   font-size: 13px;
   font-weight: 600;
+  color: var(--color-text-alt, #dedee3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -243,8 +255,8 @@
 .tl-list-badge {
   font-size: 11px;
   font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 10px;
+  padding: 1px 7px;
+  border-radius: 9000px;
   background: rgba(255, 255, 255, 0.09);
   color: var(--color-text-alt-2, #adadb8);
   flex-shrink: 0;
@@ -269,14 +281,14 @@
 
 .tl-delete-confirm {
   margin: 2px 10px 6px 10px;
-  padding: 6px 8px;
+  padding: 8px 10px;
   border-radius: 6px;
   background: rgba(235, 4, 0, 0.14);
   border: 1px solid rgba(235, 4, 0, 0.35);
   font-size: 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .tl-delete-confirm-btns {
@@ -284,7 +296,7 @@
   gap: 6px;
 }
 
-/* Streamer rows */
+/* Streamer rows — exact Twitch side-nav-card proportions */
 .tl-list-body {
   display: flex;
   flex-direction: column;
@@ -354,13 +366,13 @@
 }
 
 .tl-streamer-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--color-text-base, #efeff1);
+  color: var(--color-text-alt, #dedee3);
 }
 
 .tl-streamer-item--offline .tl-streamer-name {
@@ -368,8 +380,8 @@
 }
 
 .tl-streamer-game {
-  font-size: 12px;
-  line-height: 1.25;
+  font-size: 13px;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -381,7 +393,7 @@
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 13px;
   margin-left: 4px;
 }
 
@@ -414,7 +426,7 @@
   height: 22px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 9000px;
   background: var(--color-background-base, #18181b);
   color: var(--color-text-alt-2, #adadb8);
   cursor: pointer;
@@ -433,11 +445,11 @@
 /* Empty states */
 .tl-empty-state {
   padding: 6px 10px 8px 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-alt-2, #adadb8);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   align-items: flex-start;
 }
 
@@ -445,8 +457,9 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #bf94ff;
-  font-size: 12px;
+  color: var(--color-text-link, #bf94ff);
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -458,7 +471,6 @@
 .tl-empty-list {
   padding: 3px 10px 6px 26px;
   font-size: 12px;
-  font-style: italic;
   color: var(--color-text-alt-2, #adadb8);
 }
 
@@ -497,7 +509,7 @@
 .tl-sidebar--collapsed .tl-list-color-dot {
   width: 22px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 9000px;
 }
 
 .tl-sidebar--collapsed .tl-streamer-link {

@@ -133,20 +133,23 @@
                 <span class="mock-follow-btn">♥ Follow</span>
                 <div class="mock-dropdown-wrap">
                   <button type="button" id="mock-list-btn" class="mock-list-btn" onclick="toggleMockDropdown()">
-                    Lists (<span id="mock-badge-count">1</span>)
+                    <span>In <span id="mock-badge-count">1</span> List</span>
+                    <span class="mock-caret">▾</span>
                   </button>
                   <div id="mock-popover" class="mock-popover">
-                    <div class="mock-pop-head">Add shroud to list</div>
-                    <label class="mock-pop-row">
-                      <input type="checkbox" checked onchange="updateMockPreview(this, 'fps')" />
-                      <span class="g-dot" style="background:#9147ff"></span>
-                      <span>FPS Favorites</span>
-                    </label>
-                    <label class="mock-pop-row">
-                      <input type="checkbox" onchange="updateMockPreview(this, 'cozy')" />
-                      <span class="g-dot" style="background:#00c7ac"></span>
-                      <span>Cozy &amp; Art</span>
-                    </label>
+                    <div class="mock-pop-head">Lists for shroud</div>
+                    <div class="mock-pop-scroll">
+                      <label class="mock-pop-row">
+                        <span class="g-dot" style="background:#9147ff"></span>
+                        <span class="mock-pop-label">FPS Favorites</span>
+                        <input type="checkbox" checked onchange="updateMockPreview(this, 'fps')" />
+                      </label>
+                      <label class="mock-pop-row">
+                        <span class="g-dot" style="background:#00c7ac"></span>
+                        <span class="mock-pop-label">Cozy &amp; Art</span>
+                        <input type="checkbox" onchange="updateMockPreview(this, 'cozy')" />
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>

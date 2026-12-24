@@ -2,11 +2,14 @@
   --bg: #0e0e10;
   --surface: #18181b;
   --surface-2: #1f1f23;
+  --btn-sec: rgba(83, 83, 95, 0.38);
+  --btn-sec-hover: rgba(83, 83, 95, 0.48);
   --border: rgba(255, 255, 255, 0.1);
   --text: #efeff1;
   --text-muted: #adadb8;
   --accent: #9147ff;
   --accent-hover: #772ce8;
+  --accent-bright: #bf94ff;
   --danger: #eb0400;
 }
 
@@ -21,8 +24,10 @@ body {
   overflow-y: auto;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Roobert", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 13px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(173, 173, 184, 0.4) transparent;
 }
 
 .header {
@@ -40,7 +45,7 @@ body {
 .brand-icon {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .header h1 {
@@ -51,7 +56,7 @@ body {
 
 .subtitle {
   margin: 2px 0 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -65,7 +70,7 @@ body {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 10px 12px;
 }
 
@@ -77,17 +82,20 @@ body {
 .input {
   flex: 1;
   min-width: 0;
-  padding: 6px 9px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   background: var(--bg);
   color: var(--text);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: 13px;
   outline: none;
 }
 
 .input:focus {
-  border-color: var(--accent);
+  border-color: #a970ff;
+  box-shadow: inset 0 0 0 1px #a970ff;
 }
 
 .swatches {
@@ -110,13 +118,19 @@ body {
 }
 
 .btn {
-  padding: 6px 11px;
-  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 9000px;
   border: none;
-  font-size: 12px;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.12s ease;
 }
 
 .btn--primary {
@@ -129,13 +143,12 @@ body {
 }
 
 .btn--secondary {
-  background: var(--surface-2);
+  background: var(--btn-sec);
   color: var(--text);
-  border: 1px solid var(--border);
 }
 
 .btn--secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--btn-sec-hover);
 }
 
 .btn--danger {
@@ -160,15 +173,15 @@ h2 {
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--text-muted);
 }
 
 .pill {
   font-size: 11px;
   font-weight: 700;
-  padding: 1px 7px;
-  border-radius: 10px;
+  padding: 1px 8px;
+  border-radius: 9000px;
   background: var(--surface-2);
   color: var(--text-muted);
 }
@@ -184,7 +197,7 @@ h2 {
   text-align: center;
   background: var(--surface);
   border: 1px dashed var(--border);
-  border-radius: 8px;
+  border-radius: 6px;
   color: var(--text-muted);
   font-size: 12px;
 }
@@ -192,8 +205,8 @@ h2 {
 .list-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 10px;
+  border-radius: 6px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -206,15 +219,15 @@ h2 {
 }
 
 .color-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .list-title {
   flex: 1;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -226,23 +239,24 @@ h2 {
 }
 
 .mini-btn {
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-muted);
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 9000px;
+  border: none;
+  background: var(--btn-sec);
+  color: var(--text);
+  font-family: inherit;
   font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .mini-btn:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--btn-sec-hover);
 }
 
 .mini-btn--danger:hover {
   background: var(--danger);
-  border-color: var(--danger);
   color: #ffffff;
 }
 
@@ -256,20 +270,21 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 7px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 9000px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .streamer-tag a {
   color: var(--text);
   text-decoration: none;
+  font-weight: 500;
 }
 
 .streamer-tag a:hover {
-  color: #bf94ff;
+  color: var(--accent-bright);
   text-decoration: underline;
 }
 
@@ -289,7 +304,7 @@ h2 {
 
 .add-streamer-form {
   display: flex;
-  gap: 5px;
+  gap: 6px;
 }
 
 .settings-card h2,
@@ -323,7 +338,7 @@ h2 {
 
 .status-msg {
   margin: 8px 0 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: #00f593;
   min-height: 14px;
 }

@@ -8,6 +8,7 @@
   let currentState = null;
   let currentChannel = null;
   let isDropdownOpen = false;
+  let isNewListFormOpen = false;
   let selectedNewColor = Storage.PRESET_COLORS[0];
 
   function el(tag, attrs = {}, children = []) {
@@ -29,32 +30,45 @@
     return node;
   }
 
-  function listSvgIcon() {
+  function svgPath(d, size = 16, className = "") {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("width", "16");
-    svg.setAttribute("height", "16");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
     svg.setAttribute("viewBox", "0 0 20 20");
     svg.setAttribute("fill", "currentColor");
     svg.setAttribute("aria-hidden", "true");
+    if (className) svg.setAttribute("class", className);
     const path = document.createElementNS(ns, "path");
-    path.setAttribute(
-      "d",
-      "M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v12.2a.8.8 0 0 1-1.26.6L10 13.5l-5.74 3.8A.8.8 0 0 1 3 16.7V4.5zm3 2v1.5h8V6.5H6zm0 3v1.5h5.5V9.5H6z"
-    );
+    path.setAttribute("d", d);
     svg.appendChild(path);
     return svg;
   }
 
+  const ICON_LIST =
+    "M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v12.2a.8.8 0 0 1-1.26.6L10 13.5l-5.74 3.8A.8.8 0 0 1 3 16.7V4.5zm3 2v1.5h8V6.5H6zm0 3v1.5h5.5V9.5H6z";
+  const ICON_CARET = "M5.5 7.5L10 12.5L14.5 7.5H5.5Z";
+  const ICON_CHECK =
+    "M8.2 14.3L4 10.1l1.4-1.4 2.8 2.8 6.4-6.4L16 6.5l-7.8 7.8z";
+  const ICON_PLUS = "M11 4H9v5H4v2h5v5h2v-5h5V9h-5V4z";
+
   function closeDropdown() {
     isDropdownOpen = false;
+    isNewListFormOpen = false;
     const popover = document.getElementById(POPOVER_ID);
     if (popover) popover.remove();
+    const btn = document.querySelector(`#${WRAPPER_ID} .tl-channel-btn`);
+    if (btn) {
+      btn.classList.remove("tl-channel-btn--open");
+      btn.setAttribute("aria-expanded", "false");
+    }
   }
 
   function positionPopover(button, popover) {
     const rect = button.getBoundingClientRect();
-    const popWidth = 260;
+    const popWidth = Math.max(240, Math.round(rect.width));
+    popover.style.width = `${popWidth}px`;
+
     let left = rect.right - popWidth;
     if (left < 12) left = rect.left;
     if (left + popWidth > window.innerWidth - 12) {
@@ -62,7 +76,7 @@
     }
 
     let top = rect.bottom + 6;
-    const estimatedHeight = 320;
+    const estimatedHeight = Math.min(340, popover.offsetHeight || 280);
     if (top + estimatedHeight > window.innerHeight - 12 && rect.top > estimatedHeight) {
       top = Math.max(12, rect.top - estimatedHeight - 6);
     }
@@ -79,95 +93,132 @@
     const channel = DOM.getCurrentChannelInfo() || currentChannel;
     currentChannel = channel;
 
-    const listRows = el("div", { className: "tl-popover-lists" });
+    const listRows = el("div", { className: "tl-select-options", role: "listbox" });
 
     if (currentState.lists.length === 0) {
       listRows.appendChild(
         el("div", {
-          className: "tl-popover-empty",
-          text: "No lists yet. Create one below!"
+          className: "tl-select-empty",
+          text: "No lists yet — create one below"
         })
       );
     } else {
       for (const list of currentState.lists) {
         const isMember = list.streamers.some((s) => s.login === channel.login);
-        const checkbox = el("input", { type: "checkbox", className: "tl-checkbox" });
-        checkbox.checked = isMember;
-
-        const row = el(
-          "label",
-          { className: `tl-popover-list-row${isMember ? " tl-popover-list-row--active" : ""}` },
+        const optionBtn = el(
+          "button",
+          {
+            type: "button",
+            role: "option",
+            "aria-selected": String(isMember),
+            className: `tl-select-option${isMember ? " tl-select-option--selected" : ""}`,
+            onClick: async (e) => {
+              e.stopPropagation();
+              await Storage.toggleStreamerInList(list.id, {
+                login: channel.login,
+                displayName: channel.displayName,
+                avatar: channel.avatar
+              });
+            }
+          },
           [
-            checkbox,
-            el("span", { className: "tl-list-color-dot", style: { backgroundColor: list.color } }),
-            el("span", { className: "tl-popover-list-name", text: list.name }),
-            el("span", { className: "tl-popover-list-count", text: String(list.streamers.length) })
+            el("span", { className: "tl-select-color-dot", style: { backgroundColor: list.color } }),
+            el("span", { className: "tl-select-option-label", text: list.name }),
+            el("span", { className: "tl-select-option-right" }, [
+              el("span", { className: "tl-select-option-count", text: String(list.streamers.length) }),
+              el("span", { className: `tl-select-check${isMember ? " tl-select-check--on" : ""}` }, [
+                isMember ? svgPath(ICON_CHECK, 14) : null
+              ])
+            ])
           ]
         );
-
-        checkbox.addEventListener("change", async () => {
-          await Storage.toggleStreamerInList(list.id, {
-            login: channel.login,
-            displayName: channel.displayName,
-            avatar: channel.avatar
-          });
-        });
-
-        listRows.appendChild(row);
+        listRows.appendChild(optionBtn);
       }
     }
 
-    // Inline create new list + immediately add streamer
-    const newInput = el("input", {
-      type: "text",
-      className: "tl-input",
-      placeholder: "Create new list & add...",
-      maxlength: "48"
-    });
-
-    const swatchRow = el("div", { className: "tl-color-swatches" });
-    Storage.PRESET_COLORS.forEach((color) => {
-      const swatch = el("button", {
-        type: "button",
-        className: `tl-swatch${color === selectedNewColor ? " tl-swatch--active" : ""}`,
-        style: { backgroundColor: color },
-        onClick: () => {
-          selectedNewColor = color;
-          swatchRow.querySelectorAll(".tl-swatch").forEach((s) => s.classList.remove("tl-swatch--active"));
-          swatch.classList.add("tl-swatch--active");
-        }
+    // Bottom footer: "+ New List" trigger or inline form
+    let footerNode;
+    if (!isNewListFormOpen) {
+      footerNode = el("div", { className: "tl-select-footer" }, [
+        el(
+          "button",
+          {
+            type: "button",
+            className: "tl-select-new-trigger",
+            onClick: (e) => {
+              e.stopPropagation();
+              isNewListFormOpen = true;
+              renderPopover(button);
+            }
+          },
+          [svgPath(ICON_PLUS, 15), el("span", { text: "Create new list" })]
+        )
+      ]);
+    } else {
+      const newInput = el("input", {
+        type: "text",
+        className: "tl-input",
+        placeholder: "List name...",
+        maxlength: "48"
       });
-      swatchRow.appendChild(swatch);
-    });
 
-    const createForm = el(
-      "form",
-      {
-        className: "tl-popover-create",
-        onSubmit: async (e) => {
-          e.preventDefault();
-          const name = newInput.value.trim();
-          if (!name) {
-            newInput.focus();
-            return;
+      const swatchRow = el("div", { className: "tl-color-swatches" });
+      Storage.PRESET_COLORS.forEach((color) => {
+        const swatch = el("button", {
+          type: "button",
+          className: `tl-swatch${color === selectedNewColor ? " tl-swatch--active" : ""}`,
+          style: { backgroundColor: color },
+          onClick: (e) => {
+            e.stopPropagation();
+            selectedNewColor = color;
+            swatchRow.querySelectorAll(".tl-swatch").forEach((s) => s.classList.remove("tl-swatch--active"));
+            swatch.classList.add("tl-swatch--active");
           }
-          const created = await Storage.createList(name, selectedNewColor);
-          await Storage.addStreamer(created.id, {
-            login: channel.login,
-            displayName: channel.displayName,
-            avatar: channel.avatar
-          });
-          newInput.value = "";
-        }
-      },
-      [
-        el("div", { className: "tl-popover-create-row" }, [
+        });
+        swatchRow.appendChild(swatch);
+      });
+
+      footerNode = el(
+        "form",
+        {
+          className: "tl-select-create-form",
+          onClick: (e) => e.stopPropagation(),
+          onSubmit: async (e) => {
+            e.preventDefault();
+            const name = newInput.value.trim();
+            if (!name) {
+              newInput.focus();
+              return;
+            }
+            const created = await Storage.createList(name, selectedNewColor);
+            await Storage.addStreamer(created.id, {
+              login: channel.login,
+              displayName: channel.displayName,
+              avatar: channel.avatar
+            });
+            isNewListFormOpen = false;
+          }
+        },
+        [
           newInput,
-          el("button", { type: "submit", className: "tl-btn tl-btn--primary", text: "Add" })
-        ]),
-        swatchRow
-      ]
-    );
+          swatchRow,
+          el("div", { className: "tl-inline-form-actions" }, [
+            el("button", { type: "submit", className: "tl-btn tl-btn--primary", text: "Create & Add" }),
+            el("button", {
+              type: "button",
+              className: "tl-btn tl-btn--ghost",
+              text: "Cancel",
+              onClick: () => {
+                isNewListFormOpen = false;
+                renderPopover(button);
+              }
+            })
+          ])
+        ]
+      );
+
+      setTimeout(() => newInput.focus(), 0);
+    }
 
     const popover = el(
       "div",
@@ -178,11 +229,11 @@
         "aria-label": `Add ${channel.displayName} to lists`
       },
       [
-        el("div", { className: "tl-popover-header" }, [
-          el("span", { className: "tl-popover-title", text: `Add ${channel.displayName} to list` })
+        el("div", { className: "tl-select-header" }, [
+          el("span", { className: "tl-select-header-label", text: `Lists for ${channel.displayName}` })
         ]),
         listRows,
-        createForm
+        footerNode
       ]
     );
 
@@ -219,12 +270,13 @@
 
     wrap.textContent = "";
 
-    const btnLabel = count > 0 ? `Lists (${count})` : "Add to List";
+    const btnLabel = count > 0 ? `In ${count} ${count === 1 ? "List" : "Lists"}` : "Add to List";
     const button = el(
       "button",
       {
         type: "button",
-        className: `tl-channel-btn${count > 0 ? " tl-channel-btn--active" : ""}`,
+        className: `tl-channel-btn${count > 0 ? " tl-channel-btn--in-list" : ""}${isDropdownOpen ? " tl-channel-btn--open" : ""}`,
+        "aria-haspopup": "listbox",
         "aria-expanded": String(isDropdownOpen),
         title:
           count > 0
@@ -233,15 +285,20 @@
         onClick: (e) => {
           e.stopPropagation();
           isDropdownOpen = !isDropdownOpen;
+          button.classList.toggle("tl-channel-btn--open", isDropdownOpen);
+          button.setAttribute("aria-expanded", String(isDropdownOpen));
           if (isDropdownOpen) {
             renderPopover(button);
           } else {
             closeDropdown();
           }
-          button.setAttribute("aria-expanded", String(isDropdownOpen));
         }
       },
-      [listSvgIcon(), el("span", { text: btnLabel })]
+      [
+        svgPath(ICON_LIST, 16, "tl-channel-btn-icon"),
+        el("span", { className: "tl-channel-btn-label", text: btnLabel }),
+        svgPath(ICON_CARET, 14, "tl-channel-btn-caret")
+      ]
     );
 
     wrap.appendChild(button);
