@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twitch Lists — Custom Streamer Lists for Firefox</title>
+  <meta name="description" content="Organize Twitch streamers into custom lists above Followed Channels in Firefox, with quick channel-page group controls." />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img src="icon.svg" alt="Twitch Lists logo" class="brand-logo" />
+        <span>Twitch Lists</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a id="repo-link-nav" href="#install" class="btn btn--sm btn--primary">Get Extension</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="badge">Firefox Extension • Manifest V3</span>
+        <h1>Custom streamer lists, right above <span class="accent">Followed Channels</span>.</h1>
+        <p class="lead">
+          Group your favorite Twitch streamers into collapsible, color-coded lists in the left sidebar — and add or organize any streamer in one click while watching their stream.
+        </p>
+        <div class="hero-cta">
+          <a href="#install" class="btn btn--primary btn--lg">Install for Firefox</a>
+          <a href="#preview" class="btn btn--ghost btn--lg">Try Interactive Preview</a>
+        </div>
+        <ul class="hero-checks">
+          <li>Zero API keys or Twitch login required</li>
+          <li>Works in expanded &amp; collapsed sidebar modes</li>
+          <li>100% local storage with JSON export/import</li>
+        </ul>
+      </div>
+
+      <div id="preview" class="mockup-window" aria-label="Interactive preview of Twitch Lists">
+        <div class="mockup-bar">
+          <span class="dot dot--r"></span>
+          <span class="dot dot--y"></span>
+          <span class="dot dot--g"></span>
+          <span class="mockup-url">twitch.tv/shroud</span>
+        </div>
+        <div class="mockup-body">
+          <!-- Mock Twitch Sidebar -->
+          <aside class="mock-sidebar">
+            <div class="mock-sec-head">
+              <span>STREAMER LISTS</span>
+              <span class="mock-sec-icons">+ ⚙</span>
+            </div>
+
+            <div class="mock-group" data-group="fps">
+              <button class="mock-group-head" type="button" onclick="toggleMockGroup('fps')">
+                <span class="g-dot" style="background:#9147ff"></span>
+                <span class="g-name">FPS Favorites</span>
+                <span class="g-pill g-pill--live">2</span>
+              </button>
+              <div class="mock-group-items" id="mock-fps">
+                <div class="mock-row">
+                  <span class="mock-av" style="background:#5c16c5">SH</span>
+                  <div class="mock-meta">
+                    <strong>shroud</strong>
+                    <small>VALORANT</small>
+                  </div>
+                  <span class="mock-live"><i></i>24.8K</span>
+                </div>
+                <div class="mock-row">
+                  <span class="mock-av" style="background:#1f69ff">TZ</span>
+                  <div class="mock-meta">
+                    <strong>TenZ</strong>
+                    <small>VALORANT</small>
+                  </div>
+                  <span class="mock-live"><i></i>18.2K</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mock-group" data-group="cozy">
+              <button class="mock-group-head" type="button" onclick="toggleMockGroup('cozy')">
+                <span class="g-dot" style="background:#00c7ac"></span>
+                <span class="g-name">Cozy &amp; Art</span>
+                <span class="g-pill" id="cozy-count">1</span>
+              </button>
+              <div class="mock-group-items" id="mock-cozy">
+                <div class="mock-row mock-row--off">
+                  <span class="mock-av">LI</span>
+                  <div class="mock-meta">
+                    <strong>LilyPichu</strong>
+                    <small>Offline</small>
+                  </div>
+                  <span class="mock-off">Offline</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mock-divider"></div>
+            <div class="mock-sec-head mock-sec-head--muted">
+              <span>FOLLOWED CHANNELS</span>
+            </div>
+            <div class="mock-row">
+              <span class="mock-av" style="background:#eb0400">CA</span>
+              <div class="mock-meta">
+                <strong>Caedrel</strong>
+                <small>League of Legends</small>
+              </div>
+              <span class="mock-live"><i></i>42.1K</span>
+            </div>
+          </aside>
+
+          <!-- Mock Channel Area -->
+          <div class="mock-stage">
+            <div class="mock-player">
+              <span class="mock-live-badge">LIVE</span>
+              <span class="mock-player-text">shroud — VALORANT</span>
+            </div>
+            <div class="mock-channel-bar">
+              <div class="mock-channel-id">
+                <span class="mock-av mock-av--lg" style="background:#5c16c5">SH</span>
+                <div>
+                  <strong>shroud</strong>
+                  <small>Ranked Grind</small>
+                </div>
+              </div>
+              <div class="mock-channel-actions">
+                <span class="mock-follow-btn">♥ Follow</span>
+                <div class="mock-dropdown-wrap">
+                  <button type="button" id="mock-list-btn" class="mock-list-btn" onclick="toggleMockDropdown()">
+                    Lists (<span id="mock-badge-count">1</span>)
+                  </button>
+                  <div id="mock-popover" class="mock-popover">
+                    <div class="mock-pop-head">Add shroud to list</div>
+                    <label class="mock-pop-row">
+                      <input type="checkbox" checked onchange="updateMockPreview(this, 'fps')" />
+                      <span class="g-dot" style="background:#9147ff"></span>
+                      <span>FPS Favorites</span>
+                    </label>
+                    <label class="mock-pop-row">
+                      <input type="checkbox" onchange="updateMockPreview(this, 'cozy')" />
+                      <span class="g-dot" style="background:#00c7ac"></span>
+                      <span>Cozy &amp; Art</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features" class="section">
+    <div class="container">
+      <h2 class="section-title">Built for how you actually watch Twitch</h2>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <h3>Sidebar Lists Above Followed</h3>
+          <p>Your custom groups sit right at the top of the left sidebar, styled natively for both Twitch Dark and Light themes — including collapsed icon-rail mode.</p>
+        </article>
+        <article class="feature-card">
+          <h3>One-Click Channel Dropdown</h3>
+          <p>Watching a streamer? Click <strong>Add to List</strong> beside Follow/Subscribe to toggle them into any list or create a new group without leaving the stream.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Full List Controls</h3>
+          <p>Create, rename, color-code, reorder, collapse, and delete lists right in the sidebar or from the Firefox toolbar popup.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Live Status Without OAuth</h3>
+          <p>Reads live viewer counts, games, and avatars from your sidebar and uses Twitch's public GraphQL endpoint as a fallback for non-followed channels.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Hide Duplicates Option</h3>
+          <p>Keep your sidebar clutter-free by optionally hiding streamers already in your custom lists from the native Followed Channels section below.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Private &amp; Portable</h3>
+          <p>Zero tracking, zero external servers, and one-click JSON export/import so you can back up or move your lists anytime.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="section section--alt">
+    <div class="container">
+      <h2 class="section-title">Install in Firefox</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Download the Extension</h3>
+          <p>Clone or download the repository from GitHub, or build the <code>.xpi</code> package using <code>scripts/package.ps1</code>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Open Firefox Debugging</h3>
+          <p>In Firefox, navigate to <code>about:debugging#/runtime/this-firefox</code> and click <strong>Load Temporary Add-on…</strong>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Select manifest.json</h3>
+          <p>Choose <code>extension/manifest.json</code>, open <strong>twitch.tv</strong>, and start organizing your favorite streamers!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>Twitch Lists — Open-source MIT licensed Firefox extension. Not affiliated with Twitch Interactive, Inc.</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleMockGroup(id) {
+      const el = document.getElementById("mock-" + id);
+      if (el) el.classList.toggle("is-collapsed");
+    }
+    function toggleMockDropdown() {
+      const pop = document.getElementById("mock-popover");
+      if (pop) pop.classList.toggle("is-open");
+    }
+    function updateMockPreview(checkbox, group) {
+      const checks = document.querySelectorAll("#mock-popover input[type='checkbox']");
+      let count = 0;
+      checks.forEach((c) => { if (c.checked) count++; });
+      document.getElementById("mock-badge-count").textContent = String(count);
+
+      if (group === "cozy") {
+        const cozy = document.getElementById("mock-cozy");
+        const existing = document.getElementById("mock-cozy-shroud");
+        const pill = document.getElementById("cozy-count");
+        if (checkbox.checked && !existing) {
+          const row = document.createElement("div");
+          row.id = "mock-cozy-shroud";
+          row.className = "mock-row";
+          row.innerHTML = '<span class="mock-av" style="background:#5c16c5">SH</span><div class="mock-meta"><strong>shroud</strong><small>VALORANT</small></div><span class="mock-live"><i></i>24.8K</span>';
+          cozy.prepend(row);
+          pill.textContent = "1";
+          pill.classList.add("g-pill--live");
+        } else if (!checkbox.checked && existing) {
+          existing.remove();
+          pill.textContent = "1";
+          pill.classList.remove("g-pill--live");
+        }
+      }
+    }
+  </script>
+</body>
+</html>

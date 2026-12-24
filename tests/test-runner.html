@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Twitch Lists — Unit Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0e0e10; color: #efeff1; padding: 24px; }
+    h1 { margin-top: 0; }
+    .pass { color: #00f593; }
+    .fail { color: #ff6b6b; }
+    pre { background: #18181b; padding: 14px; border-radius: 8px; border: 1px solid #2d2d35; }
+  </style>
+</head>
+<body>
+  <h1>Twitch Lists — Automated Unit Tests</h1>
+  <div id="summary">Running...</div>
+  <pre id="log"></pre>
+
+  <script>
+    // Mock browser.storage.local API for unit testing
+    (() => {
+      const store = {};
+      const listeners = [];
+      globalThis.browser = {
+        storage: {
+          local: {
+            async get(key) {
+              return { [key]: store[key] };
+            },
+            async set(obj) {
+              const changes = {};
+              for (const [k, v] of Object.entries(obj)) {
+                const oldValue = store[k];
+                store[k] = JSON.parse(JSON.stringify(v));
+                changes[k] = { oldValue, newValue: store[k] };
+              }
+              listeners.forEach((fn) => fn(changes, "local"));
+            }
+          },
+          onChanged: {
+            addListener(fn) { listeners.push(fn); },
+            removeListener(fn) {
+              const i = listeners.indexOf(fn);
+              if (i >= 0) listeners.splice(i, 1);
+            }
+          }
+        }
+      };
+    })();
+  </script>
+  <script src="../extension/src/storage.js"></script>
+  <script src="../extension/src/twitch-dom.js"></script>
+  <script>
+    (async () => {
+      const S = globalThis.TwitchListsStorage;
+      const D = globalThis.TwitchListsDOM;
+      const results = [];
+
+      function assert(cond, msg) {
+        if (!cond) throw new Error("Assertion failed: " + msg);
+      }
+
+      async function test(name, fn) {
+        try {
+          await fn();
+          results.push({ name, ok: true });
+        } catch (err) {
+          results.push({ name, ok: false, err: err.message });
+        }
+      }
+
+      await test("normalizeLogin handles usernames, @handles, and full URLs", async () => {
+        assert(S.normalizeLogin("Shroud") === "shroud", "lowercase");
+        assert(S.normalizeLogin("@Pokimane") === "pokimane", "@ prefix");
+        assert(S.normalizeLogin("https://www.twitch.tv/Caedrel/videos") === "caedrel", "full URL");
+        assert(S.normalizeLogin("twitch.tv/Tarzaned") === "tarzaned", "bare URL");
+      });
+
+      await test("createList, renameList, setListColor, moveList, deleteList", async () => {
+        const l1 = await S.createList("Esports", "#9147ff");
+        const l2 = await S.createList("Cozy", "#00c7ac");
+        let state = await S.getState();
+        assert(state.lists.length === 2, "2 lists created");
+
+        await S.renameList(l1.id, "Pro Play");
+        await S.setListColor(l1.id, "#eb0400");
+        await S.moveList(l2.id, "up");
+        state = await S.getState();
+        assert(state.lists[0].id === l2.id, "l2 moved up");
+        assert(state.lists[1].name === "Pro Play", "l1 renamed");
+        assert(state.lists[1].color === "#eb0400", "l1 recolored");
+
+        await S.deleteList(l1.id);
+        state = await S.getState();
+        assert(state.lists.length === 1, "l1 deleted");
+      });
+
+      await test("addStreamer deduplicates & toggleStreamerInList toggles cleanly", async () => {
+        const list = await S.createList("FPS", "#1f69ff");
+        await S.addStreamer(list.id, { login: "Shroud", displayName: "shroud" });
+        await S.addStreamer(list.id, { login: "shroud", displayName: "Shroud" });
+        let state = await S.getState();
+        const found = state.lists.find((l) => l.id === list.id);
+        assert(found.streamers.length === 1, "deduplicated");
+        assert(found.streamers[0].displayName === "Shroud", "displayName updated");
+
+        const added = await S.toggleStreamerInList(list.id, { login: "shroud" });
+        assert(added === false, "toggled off");
+        const addedAgain = await S.toggleStreamerInList(list.id, { login: "shroud", displayName: "shroud" });
+        assert(addedAgain === true, "toggled back on");
+      });
+
+      await test("exportJson and importJson round-trip cleanly", async () => {
+        const json = await S.exportJson();
+        const parsed = JSON.parse(json);
+        assert(Array.isArray(parsed.lists) && parsed.lists.length >= 2, "exported lists");
+        await S.saveState({ version: 1, lists: [], settings: {} });
+        assert((await S.getState()).lists.length === 0, "cleared state");
+        await S.importJson(json);
+        assert((await S.getState()).lists.length === parsed.lists.length, "restored lists");
+      });
+
+      await test("viewer parsing and formatting", async () => {
+        assert(D.parseViewerText("12.4K") === 12400, "12.4K");
+        assert(D.parseViewerText("1.2M") === 1200000, "1.2M");
+        assert(D.parseViewerText("842") === 842, "842");
+        assert(D.formatViewers(12450) === "12.5K", "format 12.5K");
+        assert(D.formatViewers(950) === "950", "format 950");
+      });
+
+      const passed = results.filter((r) => r.ok).length;
+      const summary = document.getElementById("summary");
+      summary.innerHTML = `<strong class="${passed === results.length ? "pass" : "fail"}">${passed}/${results.length} tests passed</strong>`;
+      document.getElementById("log").textContent = results
+        .map((r) => (r.ok ? `PASS: ${r.name}` : `FAIL: ${r.name}\n  -> ${r.err}`))
+        .join("\n");
+      document.title = passed === results.length ? "ALL TESTS PASSED" : "TESTS FAILED";
+    })();
+  </script>
+</body>
+</html>

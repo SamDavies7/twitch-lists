@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Twitch Lists",
+  "version": "1.0.0",
+  "description": "Organize Twitch streamers into custom lists above Followed Channels, with quick channel-page group controls.",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "twitch-lists@samdavies.dev",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.twitch.tv/*",
+    "https://gql.twitch.tv/*"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "Twitch Lists",
+    "default_icon": {
+      "48": "icons/icon.svg",
+      "96": "icons/icon.svg"
+    },
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.twitch.tv/*"],
+      "css": [
+        "styles/sidebar.css",
+        "styles/channel-button.css"
+      ],
+      "js": [
+        "src/storage.js",
+        "src/twitch-dom.js",
+        "src/sidebar.js",
+        "src/channel-button.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

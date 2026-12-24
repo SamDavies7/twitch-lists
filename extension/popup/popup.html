@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twitch Lists</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-brand">
+      <img src="../icons/icon.svg" alt="" class="brand-icon" />
+      <div>
+        <h1>Twitch Lists</h1>
+        <p class="subtitle">Organize your favorite streamers</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="card">
+      <form id="create-list-form" class="create-form">
+        <input
+          id="new-list-name"
+          type="text"
+          class="input"
+          placeholder="New list name (e.g. Esports, Cozy)..."
+          maxlength="48"
+          required
+        />
+        <button type="submit" class="btn btn--primary">Create</button>
+      </form>
+      <div id="create-swatches" class="swatches"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Your Lists</h2>
+        <span id="lists-count" class="pill">0</span>
+      </div>
+      <div id="lists-container" class="lists-container"></div>
+    </section>
+
+    <section class="card settings-card">
+      <h2>Sidebar Settings</h2>
+      <label class="toggle-row">
+        <input type="checkbox" id="opt-hide-duplicates" />
+        <span>Hide listed streamers from Followed Channels</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="opt-sort-live" />
+        <span>Sort live streamers first (by viewers)</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="opt-show-offline" />
+        <span>Show offline streamers in lists</span>
+      </label>
+    </section>
+
+    <section class="card backup-card">
+      <h2>Backup &amp; Restore</h2>
+      <div class="backup-actions">
+        <button id="btn-export" type="button" class="btn btn--secondary">Export JSON</button>
+        <label class="btn btn--secondary file-label">
+          Import JSON
+          <input id="input-import" type="file" accept=".json,application/json" hidden />
+        </label>
+      </div>
+      <p id="status-msg" class="status-msg" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="../src/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
