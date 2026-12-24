@@ -1,6 +1,6 @@
 # Twitch Lists (Firefox Extension)
 
-A lightweight, zero-dependency Firefox extension (Manifest V3) that lets you organize Twitch streamers into custom lists directly **above the Followed Channels section** in Twitch's left sidebar.
+A lightweight, zero-dependency Firefox extension (Manifest V3) that lets you organize Twitch streamers into custom lists in Twitch's sidebar.
 
 **Project Page:** https://samdavies7.github.io/twitch-lists/
 
